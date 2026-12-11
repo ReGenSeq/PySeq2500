@@ -132,7 +132,7 @@ class Microscope(BaseMicroscope):
 
         # Get image_dir, image_dir kw_arg overides ROI
         if image_dir == "." and roi is not None:
-            image_dir = roi.image.image_dir
+            image_dir = roi.image.image_path
 
         # Calculate n_triggers and y_last
         y_spum = self.YStage.config["spum"]

@@ -4,9 +4,9 @@
 [experiment]
 name = ""                                                                       # Name of experiment
 output_path = "."                                                               # Base output directory, default=current working directory
-images_path = ""                                                                # (optional) Image directory, default = output_path/name/images
+images_path = ""                                                                 # (optional) Image directory, default = output_path/name/images
 focus_path = ""                                                                 # (optional) Focus directory, default = output_path/name/focus
-log_path = ""                                                                   # (optional) Log directory, default = output_path/name/logs
+log_path = ""                                                                   # (optional) Log directory, default = output_path/name/log
 roi_path = ""                                                                   # (optional) Path for Regions Of Interests to image TOML file 
 protocol_path = ""                                                              # Path for protocol YAML file
 

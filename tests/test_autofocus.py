@@ -297,7 +297,7 @@ class TestAutofocus:
         """Test rough scan capture."""
 
         result = await af.capture_rough_scan()
-        assert result.parent == af.roi.focus.output
+        assert result.parent == af.roi.focus.focus_path
 
     async def test_find_candidate_fovs_no_images(self, af):
         """Test FOV detection with no images."""
@@ -887,10 +887,10 @@ async def test_autofocus_integration(
     # Initialize microscope instruments
     await microscope._initialize()
 
-    focus_dir = fc_A_roi.focus.output
+    focus_dir = fc_A_roi.focus.focus_path
 
     # Set focus output to rough_scan_data so images are loaded from there
-    fc_A_roi.focus.output = rough_scan_data
+    fc_A_roi.focus.focus_path = rough_scan_data
 
     af = Autofocus(microscope, fc_A_roi)
     # Override focus_output to save FOV map to temp directory

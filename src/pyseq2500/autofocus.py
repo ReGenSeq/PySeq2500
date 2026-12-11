@@ -110,7 +110,7 @@ class Autofocus:
         # self.inlier_mask = None  # Boolean mask for inlier FOVs
 
         # Focus parameters from ROI
-        self.focus_output = roi.focus.output if roi.focus.output else Path(".")
+        self.focus_output = roi.focus.focus_path if roi.focus.focus_path else Path(".")
         self.focus_routine = roi.focus.routine if roi.focus.routine else "full once"
 
     async def capture_rough_scan(self, roi: Optional[BaseROI] = None):
@@ -129,7 +129,7 @@ class Autofocus:
 
         # Make roi specific image directory
         timestamp = datetime.now().strftime("%Y%m%d%H%M")
-        self.focus_output = Path(roi.focus.output) / f"{roi.name}_{timestamp}"
+        self.focus_output = Path(roi.focus.focus_path) / f"{roi.name}_{timestamp}"
         self.focus_output.mkdir(parents=True, exist_ok=True)
 
         # Move to ROI

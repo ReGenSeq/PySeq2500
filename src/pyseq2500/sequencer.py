@@ -1,16 +1,19 @@
 from typing import Optional
-from attrs import field
+from attrs import define, field
 from pyseq_core.base_system import BaseSequencer
 from pyseq_core.base_protocol import CUSTOM_ROI
 from pyseq2500.flowcell import FlowCell
+from pyseq2500.microscope import Microscope
 from pyseq2500.temperature import ChillerTemperatureController
 from pyseq2500.com import COM_DICT
 from pyseq2500.utils import HW_CONFIG, DEFAULT_CONFIG
 from math import ceil, floor
 
 
+@define
 class PySeq2500(BaseSequencer):
     _flowcells: dict[str, FlowCell] = field(init=False)
+    _microscope: Microscope = field(factory=Microscope)
     instruments: dict = field(init=False)  # pyright: ignore[reportIncompatibleVariableOverride]
 
     @instruments.default  # pyright ignore[reportAttributeAccessIssue]
@@ -30,7 +33,7 @@ class PySeq2500(BaseSequencer):
 
     @_flowcells.default  # pyright: ignore[reportAttributeAccessIssue]
     def set_flowcells(self):
-        return {fc: FlowCell(name=fc) for fc in ["A", "B"]}
+        return {fc: FlowCell(name=f"FlowCell{fc}") for fc in ["A", "B"]}
 
     def __extra_post_init__(self):
         super().__extra_post_init__()

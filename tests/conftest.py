@@ -215,9 +215,9 @@ async def fc_A_roi(request, test_directory):
 
     from pyseq_core.base_protocol import CUSTOM_ROI
 
-    image_fields = {"nz": 1, "image_dir": str(test_directory / "images")}
+    image_fields = {"nz": 1, "image_path": str(test_directory / "images")}
 
-    focus_fields = {"output": str(test_directory / "focus"), "n_frames": 50}
+    focus_fields = {"focus_path": str(test_directory / "focus"), "n_frames": 50}
     roi = CUSTOM_ROI(
         flowcell="A", LLx=17.462, LLy=35.5, URx=15.768, URy=34.252, overlap=0
     )
@@ -233,8 +233,8 @@ async def fc_B_roi(test_directory):
 
     from pyseq_core.base_protocol import CUSTOM_ROI
 
-    image_fields = {"nz": 1, "image_dir": str(test_directory / "images")}
-    focus_fields = {"output": str(test_directory / "focus")}
+    image_fields = {"nz": 1, "image_path": str(test_directory / "images")}
+    focus_fields = {"focus_path": str(test_directory / "focus")}
     roi = CUSTOM_ROI(
         flowcell="B", LLx=12.75, LLy=37.75, URx=12.25, URy=37.25, overlap=0
     )

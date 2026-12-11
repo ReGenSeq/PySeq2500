@@ -14,10 +14,6 @@ class FlowCell(BaseFlowCell):
     _inlet: int = field(default=2)
     instruments: dict = field(init=False)  # pyright ignore[reportGeneralTypeIssues]
 
-    @property
-    def position(self):
-        return self.name[-1:]
-
     @instruments.default  # pyright ignore[reportAttributeAccessIssue]
     def set_instruments(self):
         fc = self.position

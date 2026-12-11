@@ -161,7 +161,7 @@ class TestMicroscope:
             x = fc_A_roi.stage.x_init
             z = fc_A_roi.stage.z_init
             name = fc_A_roi.name
-            image_dir = Path(fc_A_roi.image.image_dir)
+            image_dir = Path(fc_A_roi.image.image_path)
             mock_save_image = mocker.patch.object(microscope.Camera, "save_image")
             await microscope._scan(fc_A_roi)
             assert mock_save_image.call_count == fc_A_roi.stage.nx * fc_A_roi.stage.nz
@@ -179,7 +179,7 @@ class TestMicroscope:
             x = fc_B_roi.stage.x_init
             z = fc_B_roi.stage.z_init
             name = fc_B_roi.name
-            image_dir = Path(fc_B_roi.image.image_dir)
+            image_dir = Path(fc_B_roi.image.image_path)
             await microscope._scan(fc_B_roi)
             for nx in range(fc_B_roi.stage.nx):
                 x_pos = nx * fc_B_roi.stage.x_step + x
@@ -209,7 +209,7 @@ class TestMicroscope:
     ):
         if microscope.name == "MockMicroscope":
             x = fc_A_roi.stage.x_init
-            image_dir = Path(fc_A_roi.image.image_dir)
+            image_dir = Path(fc_A_roi.image.image_path)
             name = fc_A_roi.name
             mock_save_image = mocker.patch.object(microscope.Camera, "save_image")
             await microscope._tilt_stack(
@@ -225,7 +225,7 @@ class TestMicroscope:
                     c += 1
         else:
             x = fc_B_roi.stage.x_init
-            image_dir = Path(fc_B_roi.image.image_dir)
+            image_dir = Path(fc_B_roi.image.image_path)
             name = fc_B_roi.name
             await microscope._tilt_stack(
                 fc_B_roi, tilt_init=tilt_init, tilt_last=tilt_last, tilt_step=tilt_step
