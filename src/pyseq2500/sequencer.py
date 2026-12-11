@@ -3,16 +3,40 @@ from attrs import field
 from pyseq_core.base_system import BaseSequencer
 from pyseq_core.base_protocol import CUSTOM_ROI
 from pyseq2500.flowcell import FlowCell
+from pyseq2500.temperature import ChillerTemperatureController
+from pyseq2500.com import COM_DICT
 from pyseq2500.utils import HW_CONFIG, DEFAULT_CONFIG
 from math import ceil, floor
 
 
 class PySeq2500(BaseSequencer):
-    _flowcells: dict[str, FlowCell] = field(init=False)  # pyright: ignore[reportIncompatibleVariableOverride]
+    _flowcells: dict[str, FlowCell] = field(init=False)
+    instruments: dict = field(init=False)  # pyright: ignore[reportIncompatibleVariableOverride]
+
+    @instruments.default  # pyright ignore[reportAttributeAccessIssue]
+    def set_instruments(self):
+        instruments = {
+            "Chiller": ChillerTemperatureController(
+                name="ChillerTemperatureController",
+                com=COM_DICT["ARM9"],
+            )
+        }
+        return instruments
+
+    @property
+    def Chiller(self) -> ChillerTemperatureController:
+        """The reagent chiller temperature controller."""
+        return self.instruments["Chiller"]
 
     @_flowcells.default  # pyright: ignore[reportAttributeAccessIssue]
     def set_flowcells(self):
         return {fc: FlowCell(name=fc) for fc in ["A", "B"]}
+
+    def __extra_post_init__(self):
+        super().__extra_post_init__()
+        self.register_monitor_channel(
+            "Chiller_temperature", self.Chiller.get_temperature, self.Chiller.interval
+        )
 
     @staticmethod
     def custom_roi_stage(roi: Optional[CUSTOM_ROI] = None, **kwargs) -> dict:
