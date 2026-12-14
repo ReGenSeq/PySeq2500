@@ -12,16 +12,16 @@ from math import ceil, floor
 
 @define
 class PySeq2500(BaseSequencer):
-    _flowcells: dict[str, FlowCell] = field(init=False)
+    _flowcells: dict[str, FlowCell] = field(init=False)  # pyright: ignore[reportIncompatibleVariableOverride]
     _microscope: Microscope = field(factory=Microscope)
-    instruments: dict = field(init=False)  # pyright: ignore[reportIncompatibleVariableOverride]
+    instruments: dict = field(init=False)
 
     @instruments.default  # pyright ignore[reportAttributeAccessIssue]
     def set_instruments(self):
         instruments = {
             "Chiller": ChillerTemperatureController(
                 name="ChillerTemperatureController",
-                com=COM_DICT["ARM9"],
+                com=COM_DICT["ChillerTemperatureController"],
             )
         }
         return instruments

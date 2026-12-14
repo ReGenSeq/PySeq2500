@@ -22,7 +22,8 @@ class FlowCell(BaseFlowCell):
             "Valve": Valve(name=f"Valve24{fc}", com=COM_DICT[f"Valve24{fc}"]),
             "InletValve": Valve(name=f"Valve10{fc}", com=COM_DICT[f"Valve10{fc}"]),
             "TemperatureController": FlowCellTemperatureController(
-                name=f"FlowCellTemperatureController{fc}", com=COM_DICT["ARM9"]
+                name=f"FlowCellTemperatureController{fc}",
+                com=COM_DICT[f"FlowCellTemperatureController{fc}"],
             ),
         }
 

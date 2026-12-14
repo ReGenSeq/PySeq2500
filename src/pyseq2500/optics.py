@@ -89,13 +89,17 @@ class FilterWheel(BaseFilter):
 
     id: int = field(init=False)
 
+    @id.default  # pyright: ignore[reportAttributeAccessIssue]
+    def _init_id(self):
+        return 1 if self.name[0] == "G" else 2
+
     async def initialize(self):
         """Reset the FPGA."""
         await self.home()
 
     async def configure(self, exp_config: dict = {}):
         """Configure ID based on flowcell."""
-        self.id = 1 if self.name[0] == "G" else 2
+        pass
 
     async def shutdown(self):
         """Turn laser off."""
