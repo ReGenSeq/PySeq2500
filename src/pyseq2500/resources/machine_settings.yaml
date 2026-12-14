@@ -107,6 +107,7 @@ Test:                                                                           
     position:
       min_val: 1000
       max_val: 50000
+      load: 30000                                                               # home, position to load flow cells
       units: steps
     echo_mode: 2                                                                # 2 = does not echo back commands
   YStage:
@@ -122,6 +123,7 @@ Test:                                                                           
     position:
       min_val: -7000000
       max_val: 7000000
+      load: -7000000                                                            # stage all the way out to load flow cells
       units: steps
     mode:
       imaging:
@@ -145,6 +147,7 @@ Test:                                                                           
     position: &tiltposition                                                     # &tiltposition anchor for future reference
       min_val: 0
       max_val: 30000
+      load: 0                                                                   # lowered before moving X and Y stages to load flow cells
       units: steps
     tolerance: 5   
   TiltMotor1: *tiltstage

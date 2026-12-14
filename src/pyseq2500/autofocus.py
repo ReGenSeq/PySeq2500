@@ -396,7 +396,9 @@ class Autofocus:
 
         # Take focus stack
         n_frames = roi.focus.n_frames
-        focus_stack = await self.microscope._focus_stack(n_frames=n_frames)
+        focus_stack = await self.microscope._focus_stack(
+            n_frames=n_frames, velocity=roi.focus.velocity
+        )
 
         # Store FOV dimensions from focus stack images for visualization
         if self.fov_shape is None and focus_stack.size > 0:

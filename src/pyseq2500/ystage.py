@@ -27,7 +27,7 @@ class EmulatedYStage(EmulatedSerialCOM):
     _gains: str = field(default="5,10,7,1.5,0")
     toggle: int = field(default=1)
     z_pattern: re.Pattern = field(default=re.compile(r"Z"))
-    d_pattern: re.Pattern = field(default=re.compile(r"D(\d+)"))
+    d_pattern: re.Pattern = field(default=re.compile(r"D(-?\d+)"))
     pa_pattern: re.Pattern = field(default=re.compile(r"R\(PA\)"))
     ip_pattern: re.Pattern = field(default=re.compile(r"R\(IP\)"))
     gains_pattern: re.Pattern = field(default=re.compile(r"GAINS(?:\(([\d.,]+)\))?"))

@@ -1,1 +1,6 @@
-from pyseq_core.utils import HW_CONFIG, DEFAULT_CONFIG, RESOURCE_PATH  # noqa: F401
+from pyseq_core.utils import (  # noqa: F401
+    DEFAULT_CONFIG,
+    HW_CONFIG,
+    RESOURCE_PATH,
+    setup_logging,
+)

@@ -155,6 +155,58 @@ class TestMicroscope:
         )
         assert all(status)
 
+    async def test_move_tilt(self, microscope: Microscope, mocker):
+        tilts = microscope.TiltStage.tilts
+
+        async def check_positions(*expected):
+            for tilt, position in zip(tilts.values(), expected):
+                assert abs(await tilt.get_position() - position) <= tilt.tolerance
+
+        await microscope._move(tilt=1000)
+        await check_positions(1000, 1000, 1000)
+
+        # Only move specified motors
+        await microscope._move(tilt1=2000)
+        await check_positions(2000, 1000, 1000)
+        await microscope._move(tilt2=0, tilt3=3000)
+        await check_positions(2000, 0, 3000)
+
+        # 0 is a valid position
+        await microscope._move(tilt=0)
+        await check_positions(0, 0, 0)
+
+        # No tilt specified
+        move = mocker.patch.object(type(microscope.TiltStage), "move")
+        await microscope._move(y=2000)
+        move.assert_not_called()
+
+    async def test_move_stage_out(self, microscope: Microscope, mocker):
+        stages = [microscope.TiltStage, microscope.XStage, microscope.YStage]
+        if any(stage.load_position is None for stage in stages):
+            pytest.skip("No load positions in local machine settings")
+
+        # Start from different positions
+        await microscope._move(x=20000, y=1000, tilt=1000)
+        await microscope.YStage.set_mode("imaging")
+
+        moves = []
+        for stage in stages:
+            move = type(stage).move
+
+            async def record(self, position, move=move):
+                moves.append(self.name)
+                await move(self, position)
+
+            mocker.patch.object(type(stage), "move", record)
+
+        assert await microscope._move_stage_out()
+        assert moves == ["TiltStage", "XStage", "YStage"]
+        assert microscope.YStage._mode == "moving"
+        for tilt in microscope.TiltStage.tilts.values():
+            assert abs(await tilt.get_position()) <= tilt.tolerance
+        assert await microscope.XStage.get_position() == 30000
+        assert await microscope.YStage.get_position() == -7000000
+
     async def test_scan(self, microscope: Microscope, fc_A_roi, fc_B_roi, mocker):
         if microscope.name == "MockMicroscope":
             # Use fc_A_roi for mock because it is smaller

@@ -289,13 +289,17 @@ class Microscope(BaseMicroscope):
         x: int = -1,
         y: Union[int, None] = None,
         z: Union[int, None] = None,
-        tilt1: int = -1,
-        tilt2: int = -1,
-        tilt3: int = -1,
-        tilt: int = -1,
+        tilt1: Union[int, None] = None,
+        tilt2: Union[int, None] = None,
+        tilt3: Union[int, None] = None,
+        tilt: Union[int, None] = None,
         **kwargs,
     ):
-        """Move the stage to x,y,z,tilt coordinates."""
+        """Move the stage to x,y,z,tilt coordinates.
+
+        Stages and tilt motors without a specified position are not moved.
+        `tilt` moves all 3 tilt motors and overrides `tilt1`, `tilt2`, and `tilt3`.
+        """
 
         msg = "Moving to"
         _ = []
@@ -308,14 +312,12 @@ class Microscope(BaseMicroscope):
         if z is not None:
             msg += f" z={z}"
 
-        if tilt > 0:
-            tilt1 = tilt
-            tilt2 = tilt
-            tilt3 = tilt
-
-        if any([tilt1 > 0, tilt2 > 0, tilt3 > 0]):
-            _.append(self.TiltStage.move([tilt1, tilt2, tilt3]))
-            msg += f" tilt1={tilt1} tilt2={tilt2} tilt3={tilt3}"
+        tilts = [tilt1, tilt2, tilt3] if tilt is None else [tilt] * 3
+        if any(t is not None for t in tilts):
+            _.append(self.TiltStage.move(tilts))
+            for i, t in enumerate(tilts, start=1):
+                if t is not None:
+                    msg += f" tilt{i}={t}"
 
         LOGGER.debug(msg)
         await asyncio.gather(*_)
@@ -323,6 +325,11 @@ class Microscope(BaseMicroscope):
         # Seperate z from tilt to avoid timeout on move command
         if z is not None:
             await self.ZStage.move(z)
+
+    async def _move_stage_out(self) -> bool:
+        """Move stage out for loading/unloading flow cells."""
+        await self.YStage.set_mode("moving")
+        return await super()._move_stage_out()
 
     def focus_z_positions(self, z_init: int, z_last: int, n_frames: int) -> np.ndarray:
         """Calculate the z position of each frame for a focus stack."""

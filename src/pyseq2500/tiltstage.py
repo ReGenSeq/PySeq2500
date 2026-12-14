@@ -239,11 +239,12 @@ class TiltStage(BaseStage):
 
         return all(_status)
 
-    async def move(self, position: Union[int, list[int]]):
+    async def move(self, position: Union[int, list[Union[int, None]]]):
         """Move the motors to the specified position.
 
         Args:
-            position (int): The target position to move the motor to.
+            position (int, list): The target position to move all motors to, or a
+                list with a position for each motor. Motors with None don't move.
         """
 
         if isinstance(position, int):
@@ -252,7 +253,8 @@ class TiltStage(BaseStage):
         # Move motors
         _ = []
         for tilt, pos in zip(self.tilts.values(), position):
-            _.append(tilt.move(pos))
+            if pos is not None:
+                _.append(tilt.move(pos))
         await asyncio.gather(*_)
 
         self.update_positions()

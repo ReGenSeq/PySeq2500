@@ -321,6 +321,27 @@ class TestAutofocus:
             assert isinstance(fov.y, int)
             assert isinstance(fov.z, int)
 
+    @pytest.mark.mock
+    async def test_focus_stack_uses_roi_settings(self, fc_A_roi):
+        """Test focus settings from the ROI are used instead of the defaults."""
+
+        class FocusStackTaken(Exception):
+            pass
+
+        roi = fc_A_roi.model_copy(deep=True)
+        roi.focus.n_frames = 123
+        roi.focus.velocity = 0.25
+        scope = MagicMock()
+        scope.px_to_step.return_value = (1, 2)
+        scope._move = AsyncMock()
+        scope._focus_stack = AsyncMock(side_effect=FocusStackTaken)
+
+        tile = TestFocusFOV.make_synthetic_fov(1000, 2000)
+        fov = FocusFOV(1024, 16, tile, px_row=1500, px_col=20)
+        with pytest.raises(FocusStackTaken):
+            await Autofocus(scope, roi).evaluate_fov(fov, roi)
+        scope._focus_stack.assert_awaited_once_with(n_frames=123, velocity=0.25)
+
 
 @pytest.mark.asyncio
 class TestAutofocusFunction:
