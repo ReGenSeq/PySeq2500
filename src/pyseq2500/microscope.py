@@ -427,7 +427,9 @@ class Microscope(BaseMicroscope):
 
         if "once" not in roi.focus.routine or roi.focus.z_focus is None:
             roi.focus.z_focus = await autofocus(self, roi)
-            roi.stage.z_init = roi.focus.z_focus - roi.stage.z_step // 2 * roi.image.nz
+            roi.stage.z_init = (
+                roi.focus.z_focus - (roi.image.nz - 1) * roi.stage.z_step // 2
+            )
         elif "once" in roi.focus.routine and roi.focus.z_focus is not None:
             LOGGER.debug(f"Using previous focus position {roi.focus.z_focus}")
         await self._move(x=roi.stage.x_init, y=roi.stage.y_init, z=roi.stage.z_init)

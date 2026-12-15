@@ -249,6 +249,38 @@ class TestMicroscope:
     async def test_find_focus(self, microscope: Microscope, fc_A_roi):
         assert await microscope._find_focus(fc_A_roi)
 
+    @pytest.mark.parametrize(
+        "nz, offset",
+        [
+            (1, 0),  # single plane at focus
+            (2, 50),  # (2 - 1) * 101 // 2
+            (3, 101),  # one z_step below focus
+            (4, 151),  # (4 - 1) * 101 // 2
+        ],
+    )
+    async def test_find_focus_centres_stack(
+        self, microscope: Microscope, fc_A_roi, mocker, nz, offset
+    ):
+        """z_init centres an nz plane stack on the autofocus position."""
+        z_focus = 20000
+        roi = fc_A_roi.model_copy(deep=True)
+        roi.focus.z_focus = None  # force autofocus
+        roi.stage.z_step = 101  # odd step to check integer rounding
+        roi.image.nz = nz
+
+        mock_autofocus = mocker.patch(
+            "pyseq2500.microscope.autofocus", return_value=z_focus
+        )
+        mock_move = mocker.patch.object(type(microscope), "_move")
+
+        await microscope._find_focus(roi)
+
+        mock_autofocus.assert_awaited_once()
+        assert roi.stage.z_init == z_focus - offset
+        assert isinstance(roi.stage.z_init, int)
+        mock_move.assert_awaited_once()
+        assert mock_move.await_args.kwargs["z"] == z_focus - offset
+
     async def test_tilt_stack(
         self,
         microscope: Microscope,

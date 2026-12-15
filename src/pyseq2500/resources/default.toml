@@ -23,7 +23,7 @@ protocol_path = ""                                                              
 
 [image]
 # Table for imaging parameters
-nz = 0                                                                          # Number of z planes to image, overrides nz in protocols
+nz = 1                                                                          # Number of z planes to image, overrides nz in protocols
 overlap = 0                                                                     # Overlap in microns between tiles along x direction 
 
 [image.optics]
