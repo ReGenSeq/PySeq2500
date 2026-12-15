@@ -146,8 +146,16 @@ class YStage(BaseStage):
         return 0
 
     async def initialize(self):
-        await self.command("Z", read=3, delay=2)  # Initialize/Reset Stage
-        await self.command("W(EX,0)")  # Turn off echo mode
+        self._mode = ""  # Reset clears gains and velocity, set them again
+        # Z is echoed if echo mode was left on, so the number of lines varies.
+        # Read to the end of the startup message and clear anything left, or
+        # later responses won't match their commands.
+        response = await self.command("Z", delay=2)  # Initialize/Reset Stage
+        while response and "Copyright" not in response:
+            response = await self.com.read()
+        await self.com.clear()
+        await self.com.write("W(EX,0)")  # Turn off echo mode
+        await self.com.clear()
         await self.set_mode("moving")  # Set gains and velocity to moving mode
         await self.com.write("MA")  # Set to absolute positioning mode
         await self.com.write("ON")  # Turn on motor
@@ -213,9 +221,15 @@ class YStage(BaseStage):
             gains = self.config["mode"][mode]["gains"]
             velocity = self.config["mode"][mode]["velocity"]
 
+        attempts = 3
         while self._mode != mode:
             if await self.set_gains(gains) and await self.set_velocity(velocity):
                 self._mode = mode
+            elif attempts > 1:
+                attempts -= 1
+                await self.com.clear()  # response could be from another command
+            else:
+                raise RuntimeError(f"{self.name} could not be set to {mode} mode")
 
         return True
 
@@ -256,6 +270,8 @@ class YStage(BaseStage):
         await self.command(f"V{velocity}", read=False)
         await asyncio.sleep(1)
         response = await self.command("V", delay=2)
-        response = float(response.strip()[1:])
-
-        return response == velocity
+        try:
+            return float(response.strip()[1:]) == velocity
+        except ValueError:
+            LOGGER.warning(f"{self.name} :: Unexpected velocity response: {response}")
+            return False

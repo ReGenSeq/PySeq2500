@@ -225,6 +225,10 @@ class EmulatedSerialCOM(BaseCOM):
     async def read(self, timeout=None):
         pass
 
+    async def clear(self, lines: int = 1):
+        """No unread responses to clear."""
+        pass
+
     def response(self, response) -> str:
         """Format response"""
         return f"{self.prefix}{response}{self.suffix}"
